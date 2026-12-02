@@ -1,0 +1,60 @@
+* sum_test
+.include TSMC_180nm.txt
+.include lib
+.param lam=0.09u
+.global vdd gnd
+
+Vdd  vdd 0 1.8
+Vclk clk 0 PULSE(0 1.8 0.5n 20p 20p 0.98n 2n)
+Xphi clk phi inv wn=10 wp=20
+
+*p/g inputs
+Vp0 p0 0 1.8
+Vp3 p3 0 1.8
+Vg0 g0 0 0
+Vg2 g2 0 0
+Vg3 g3 0 0
+Vc0 c0 0 PWL(0 0 3.7n 0 3.72n 1.8 6.6n 1.8 6.62n 0 8.6n 0 8.62n 1.8 10.6n 1.8 10.62n 0)
+Vp1 p1 0 PWL(0 1.8 6.6n 1.8 6.62n 0 8.6n 0 8.62n 1.8)
+Vg1 g1 0 PWL(0 0 6.6n 0 6.62n 1.8 8.6n 1.8 8.62n 0)
+Vp2 p2 0 PWL(0 1.8 8.6n 1.8 8.62n 0 10.6n 0 10.62n 1.8)
+
+*~p
+Vpb0 pb0 0 0
+Vpb3 pb3 0 0
+Vpb1 pb1 0 PWL(0 0 6.6n 0 6.62n 1.8 8.6n 1.8 8.62n 0)
+Vpb2 pb2 0 PWL(0 0 8.6n 0 8.62n 1.8 10.6n 1.8 10.62n 0)
+
+
+Xd p0 p1 p2 p3 g0 g1 g2 g3 c0 phi c1 c2 c3 c4 cla_dom
+Xl4 c4 o4 inv                  
+
+Xs0 p0 pb0 c0 s0 sum_cell
+Xs1 p1 pb1 c1 s1 sum_cell
+Xs2 p2 pb2 c2 s2 sum_cell
+Xs3 p3 pb3 c3 s3 sum_cell
+
+*loads assumed
+XL0 s0 sl0 inv wn=10 wp=20
+XL1 s1 sl1 inv wn=10 wp=20
+XL2 s2 sl2 inv wn=10 wp=20
+XL3 s3 sl3 inv wn=10 wp=20
+
+.control
+tran 1p 12n
+* goes 1111 -> 0000, c4 rises
+
+meas tran t_s0 TRIG v(c0) VAL=0.9 RISE=1 TD=3.5n TARG v(s0) VAL=0.9 FALL=1 TD=3.5n
+meas tran t_s1 TRIG v(c0) VAL=0.9 RISE=1 TD=3.5n TARG v(s1) VAL=0.9 FALL=1 TD=3.5n
+meas tran t_s2 TRIG v(c0) VAL=0.9 RISE=1 TD=3.5n TARG v(s2) VAL=0.9 FALL=1 TD=3.5n
+meas tran t_s3 TRIG v(c0) VAL=0.9 RISE=1 TD=3.5n TARG v(s3) VAL=0.9 FALL=1 TD=3.5n
+meas tran t_c4 TRIG v(c0) VAL=0.9 RISE=1 TD=3.5n TARG v(c4) VAL=0.9 RISE=1 TD=3.5n
+
+*evaluate with c0 already high 
+
+meas tran t_phi_s3 TRIG v(phi) VAL=0.9 RISE=1 TD=5.2n TARG v(s3) VAL=0.9 FALL=1 TD=5.2n
+meas tran t_phi_c3 TRIG v(phi) VAL=0.9 RISE=1 TD=5.2n TARG v(c3) VAL=0.9 RISE=1 TD=5.2n
+set curplottitle="Nandan_Kalaria_2025102089-sum"
+plot v(phi) v(c0)+2 v(s0)+4 v(s1)+6 v(s2)+8 v(s3)+10 v(c4)+12
+.endc
+.end

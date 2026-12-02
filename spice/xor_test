@@ -1,0 +1,77 @@
+* tb_xor.sp
+.include TSMC_180nm.txt        
+.param lam=0.09u  SUPPLY=1.8
+.global vdd gnd
+
+Vdd  vdd 0 1.8
+Vin  in 0 PULSE(0 1.8 1n 50p 50p 1n 2n)
+Vinb inb 0 PULSE(1.8 0 1n 50p 50p 1n 2n)
+
+.subckt inv in out wn=5 wp=10
+Mp out in vdd vdd CMOSP W={wp*lam} L={2*lam}
+Mn out in gnd gnd CMOSN W={wn*lam} L={2*lam}
+.ends
+
+
+.subckt xor2 a ab b bb y wn=10 wp=20
+Mn1 y a  n1 gnd CMOSN W={wn*lam} L={2*lam}
+Mn2 n1 b gnd gnd CMOSN W={wn*lam} L={2*lam}
+Mn3 y ab n2 gnd CMOSN W={wn*lam} L={2*lam}
+Mn4 n2 bb gnd gnd CMOSN W={wn*lam} L={2*lam}
+Mp1 n3 a  vdd vdd CMOSP W={wp*lam} L={2*lam}
+Mp2 n3 b  vdd vdd CMOSP W={wp*lam} L={2*lam}
+Mp3 y ab n3 vdd CMOSP W={wp*lam} L={2*lam}
+Mp4 y bb n3 vdd CMOSP W={wp*lam} L={2*lam}
+.ends
+
+Xs   in x  inv wn=20 wp=40
+Xc   inb  xb inv wn=20 wp=40        
+
+*a    ab   b    bb   y
+* a toggles, b=1->y1=~x
+X1 x    xb   vdd  gnd  y1 xor2   
+* a toggles,b=0->y2=x
+X2 x    xb   gnd  vdd  y2 xor2   
+* b toggles,a=1->y3=~x
+X3 vdd  gnd  x    xb   y3 xor2   
+* b toggles,a=0->y4=x
+X4 gnd  vdd  x    xb   y4 xor2
+
+XA1 y1 la1 inv
+XA2 y1 la2 inv
+XA3 y1 la3 inv
+XA4 y1 la4 inv
+XB1 y2 lb1 inv
+XB2 y2 lb2 inv
+XB3 y2 lb3 inv
+XB4 y2 lb4 inv
+
+Xc1 y3 la1 inv
+Xc2 y3 la2 inv
+Xc3 y3 la3 inv
+Xc4 y3 la4 inv
+Xd1 y4 lb1 inv
+Xd2 y4 lb2 inv
+Xd3 y4 lb3 inv
+Xd4 y4 lb4 inv
+
+
+
+
+.control
+tran 1p 6n
+meas tran t1r TRIG v(x) VAL=0.9 FALL=1 TARG v(y1) VAL=0.9 RISE=1
+meas tran t1f TRIG v(x) VAL=0.9 RISE=1 TARG v(y1) VAL=0.9 FALL=1
+meas tran t2r TRIG v(x) VAL=0.9 RISE=1 TARG v(y2) VAL=0.9 RISE=1
+meas tran t2f TRIG v(x) VAL=0.9 FALL=1 TARG v(y2) VAL=0.9 FALL=1
+meas tran t3r TRIG v(x) VAL=0.9 FALL=1 TARG v(y3) VAL=0.9 RISE=1
+meas tran t3f TRIG v(x) VAL=0.9 RISE=1 TARG v(y3) VAL=0.9 FALL=1
+meas tran t4r TRIG v(x) VAL=0.9 RISE=1 TARG v(y4) VAL=0.9 RISE=1
+meas tran t4f TRIG v(x) VAL=0.9 FALL=1 TARG v(y4) VAL=0.9 FALL=1
+
+
+
+set curplottitle="Nandan_Kalaria_202510209_xor-delay"
+plot v(x) v(y1)+2 v(y2)+4 v(y3)+6 v(y4)+8
+.endc
+.end

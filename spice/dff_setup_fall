@@ -1,0 +1,27 @@
+* dff_setup_fall
+.include TSMC_180nm.txt
+.include lib
+.param lam=0.09u
+.global vdd gnd
+
+.param tsu=300p
+Vdd  vdd 0 1.8
+Vclk clk 0 PULSE(0 1.8 1n 50p 50p 0.95n 2n)
+* CHANGED: D now starts at 1.8 V and FALLS tsu before the 3 ns edge
+Vd   d   0 PULSE(1.8 0 {3n - tsu} 50p 50p 5n 20n)
+Xff  d clk q qb dff
+Xlq  q  lq  inv wn=17 wp=33
+Xlqb qb lqb inv wn=10 wp=20
+.control
+foreach tval 300p 250p 200p 150p 120p 100p 80p 60p 50p 40p 30p 20p 10p 0 -10p -20p -40p
+  alterparam tsu = $tval
+  reset
+  tran 1p 6n
+  * CHANGED: Q now FALLS, so the target is FALL=1
+  meas tran tcq TRIG v(clk) VAL=0.9 RISE=2 TARG v(q) VAL=0.9 FALL=1
+  echo "tsu = $tval   tcq = $&tcq"
+end
+set curplottitle="Nandan_Kalaria_2025102089-PartI-Q4-dff-setup-fall"
+plot v(clk) v(d)+2 v(q)+4
+.endc
+.end

@@ -1,0 +1,9 @@
+cla4_core exhaustive: 0 errors out of 512
+VCD info: dumpfile tb_cla4.vcd opened for output.
+t=546000  a=1111 b=0000 cin=0  ->  cout=0 sum=1111  (15)     OK
+t=566000  a=1111 b=0000 cin=1  ->  cout=1 sum=0000  (16)     OK
+t=586000  a=0101 b=1010 cin=0  ->  cout=0 sum=1111  (15)     OK
+t=606000  a=1000 b=1000 cin=0  ->  cout=1 sum=0000  (16)     OK
+t=626000  a=0011 b=0001 cin=1  ->  cout=0 sum=0101  (5)     OK
+t=646000  a=0000 b=0000 cin=0  ->  cout=0 sum=0000  (0)     OK
+tb_cla4.v:37: $finish called at 670000 (1ps)

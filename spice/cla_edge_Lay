@@ -1,0 +1,209 @@
+
+
+.include TSMC_180nm.txt
+.include lib
+.option scale = 0.09u        
+.param lam=1  SUPPLY=1.8
+.global vdd gnd
+
+Vdd  vdd 0 1.8
+Vclk clk 0 PULSE(0 1.8 0.5n 20p 20p 0.98n 2n)
+Xphi clk phi inv wn=10 wp=20
+* static inputs
+Vp0 p0 0 1.8
+Vp3 p3 0 1.8
+Vg0 g0 0 0
+Vg2 g2 0 0
+Vg3 g3 0 0
+* PWL = piecewise linear: (time value) pairs, straight lines between them
+Vc0 c0 0 PWL(0 0 3.7n 0 3.72n 1.8 6.6n 1.8 6.62n 0 8.6n 0 8.62n 1.8 10.6n 1.8 10.62n 0)
+Vp1 p1 0 PWL(0 1.8 6.6n 1.8 6.62n 0 8.6n 0 8.62n 1.8)
+Vg1 g1 0 PWL(0 0 6.6n 0 6.62n 1.8 8.6n 1.8 8.62n 0)
+Vp2 p2 0 PWL(0 1.8 8.6n 1.8 8.62n 0 10.6n 0 10.62n 1.8)
+
+
+.subckt cla_lay p0 p1 p2 p3 g0 g1 g2 g3 c0 phi c1 c2 c3 c4
+
+
+M1000 a_n20_n14# g0 x1 gnd CMOSN w=14 l=2
++  ad=672 pd=264 as=224 ps=88
+M1001 c4 x4 gnd gnd CMOSN w=4 l=2
++  ad=24 pd=20 as=208 ps=124
+M1002 vdd a_66_66# x2 vdd CMOSP w=4 l=6
++  ad=607 pd=344 as=52 ps=30
+M1003 a_n20_n14# g3 x4 gnd CMOSN w=14 l=2
++  ad=0 pd=0 as=112 ps=44
+M1004 x2 phi vdd vdd CMOSP w=8 l=2
++  ad=0 pd=0 as=0 ps=0
+M1005 c1 x1 gnd gnd CMOSN w=4 l=2
++  ad=24 pd=20 as=0 ps=0
+M1006 gnd phi a_n20_n14# gnd CMOSN w=14 l=2
++  ad=0 pd=0 as=0 ps=0
+M1007 x2 p1 x1 gnd CMOSN w=14 l=2
++  ad=224 pd=88 as=0 ps=0
+M1008 x3 p2 x2 gnd CMOSN w=14 l=2
++  ad=210 pd=86 as=0 ps=0
+M1009 a_n20_n14# phi gnd gnd CMOSN w=14 l=2
++  ad=0 pd=0 as=0 ps=0
+M1010 x1 c0 a_10_n14# gnd CMOSN w=14 l=2
++  ad=0 pd=0 as=112 ps=44
+M1011 c2 x2 vdd vdd CMOSP w=14 l=2
++  ad=84 pd=40 as=0 ps=0
+M1012 vdd a_171_66# x4 vdd CMOSP w=3 l=6
++  ad=0 pd=0 as=51 ps=30
+M1013 x4 phi vdd vdd CMOSP w=8 l=2
++  ad=0 pd=0 as=0 ps=0
+M1014 c3 x3 gnd gnd CMOSN w=4 l=2
++  ad=24 pd=20 as=0 ps=0
+M1015 vdd a_16_66# x1 vdd CMOSP w=4 l=6
++  ad=0 pd=0 as=52 ps=30
+M1016 x4 p3 x3 gnd CMOSN w=14 l=2
++  ad=0 pd=0 as=0 ps=0
+M1017 c4 x4 vdd vdd CMOSP w=14 l=2
++  ad=84 pd=40 as=0 ps=0
+M1018 c1 x1 vdd vdd CMOSP w=14 l=2
++  ad=84 pd=40 as=0 ps=0
+M1019 vdd a_121_66# x3 vdd CMOSP w=4 l=6
++  ad=0 pd=0 as=52 ps=30
+M1020 x3 phi vdd vdd CMOSP w=8 l=2
++  ad=0 pd=0 as=0 ps=0
+M1021 x1 phi vdd vdd CMOSP w=8 l=2
++  ad=0 pd=0 as=0 ps=0
+M1022 c3 x3 vdd vdd CMOSP w=14 l=2
++  ad=84 pd=40 as=0 ps=0
+M1023 a_n20_n14# g1 x2 gnd CMOSN w=14 l=2
++  ad=0 pd=0 as=0 ps=0
+M1024 c2 x2 gnd gnd CMOSN w=4 l=2
++  ad=24 pd=20 as=0 ps=0
+M1025 a_n20_n14# g2 x3 gnd CMOSN w=14 l=2
++  ad=0 pd=0 as=0 ps=0
+M1026 a_10_n14# p0 a_n20_n14# gnd CMOSN w=14 l=2
++  ad=0 pd=0 as=0 ps=0
+C0 c1 vdd 0.12fF
+C1 a_n20_n14# g0 0.13fF
+C2 phi x4 0.07fF
+C3 a_n20_n14# g1 0.13fF
+C4 phi vdd 1.94fF
+C5 a_n20_n14# p2 0.13fF
+C6 x4 gnd 0.08fF
+C7 a_n20_n14# x3 0.05fF
+C8 c1 phi 0.15fF
+C9 c3 vdd 0.12fF
+C10 a_n20_n14# x1 0.05fF
+C11 c4 x4 0.06fF
+C12 c1 gnd 0.04fF
+C13 vdd c4 0.13fF
+C14 a_66_66# vdd 0.18fF
+C15 phi c3 0.15fF
+C16 x2 c2 0.06fF
+C17 a_n20_n14# x4 0.03fF
+C18 c3 gnd 0.04fF
+C19 a_n20_n14# p3 0.13fF
+C20 a_121_66# vdd 0.18fF
+C21 x2 x3 0.12fF
+C22 x2 x1 0.12fF
+C23 a_n20_n14# g2 0.13fF
+C24 a_121_66# c3 0.02fF
+C25 x2 vdd 0.10fF
+C26 vdd c2 0.13fF
+C27 a_n20_n14# p1 0.13fF
+C28 phi vdd 0.14fF
+C29 x3 x4 0.14fF
+C30 vdd a_171_66# 0.19fF
+C31 vdd a_16_66# 0.18fF
+C32 x3 vdd 0.10fF
+C33 c1 a_16_66# 0.02fF
+C34 vdd x1 0.10fF
+C35 c4 vdd 0.12fF
+C36 a_66_66# vdd 0.12fF
+C37 phi gnd 0.13fF
+C38 c1 x1 0.06fF
+C39 vdd x4 0.10fF
+C40 x3 c3 0.06fF
+C41 a_66_66# phi 0.02fF
+C42 c4 gnd 0.04fF
+C43 p0 a_n20_n14# 0.13fF
+C44 c1 vdd 0.13fF
+C45 a_121_66# vdd 0.12fF
+C46 a_n20_n14# c0 0.06fF
+C47 a_n20_n14# gnd 0.31fF
+C48 a_121_66# phi 0.02fF
+C49 c3 vdd 0.13fF
+C50 x2 vdd 0.04fF
+C51 c2 vdd 0.12fF
+C52 x2 phi 0.15fF
+C53 phi c2 0.15fF
+C54 g3 a_n20_n14# 0.13fF
+C55 x2 gnd 0.15fF
+C56 c2 gnd 0.04fF
+C57 a_171_66# vdd 0.12fF
+C58 a_16_66# vdd 0.12fF
+C59 x3 vdd 0.04fF
+C60 x1 vdd 0.04fF
+C61 a_66_66# c2 0.02fF
+C62 phi a_171_66# 0.02fF
+C63 phi a_16_66# 0.02fF
+C64 x3 phi 0.15fF
+C65 x2 a_n20_n14# 0.05fF
+C66 phi x1 0.15fF
+C67 x4 vdd 0.04fF
+C68 x3 gnd 0.11fF
+C69 vdd vdd 0.35fF
+C70 x1 gnd 0.17fF
+C71 c4 a_171_66# 0.02fF
+C72 a_n20_n14# gnd 0.33fF
+C73 g3 gnd 0.21fF
+C74 p3 gnd 0.21fF
+C75 g2 gnd 0.21fF
+C76 p2 gnd 0.21fF
+C77 g1 gnd 0.21fF
+C78 p1 gnd 0.21fF
+C79 g0 gnd 0.21fF
+C80 c0 gnd 0.26fF
+C81 p0 gnd 0.21fF
+C82 gnd gnd 0.12fF
+C83 c4 gnd 0.14fF
+C84 x4 gnd 0.14fF
+C85 c3 gnd 0.13fF
+C86 x3 gnd 0.45fF
+C87 c2 gnd 0.13fF
+C88 x2 gnd 0.06fF
+C89 c1 gnd 0.14fF
+C90 vdd gnd 0.59fF
+C91 x1 gnd 0.40fF
+C92 phi gnd 0.84fF
+C93 vdd gnd 0.49fF
+.ends
+
+
+Xd p0 p1 p2 p3 g0 g1 g2 g3 c0 phi c1 c2 c3 c4 cla_lay
+
+* loads: c1-c3 each drive a sum XOR input (30 lambda) + c-bar inverter (15 lambda); c4 drives the output DFF
+Xl1a c1 o1a inv wn=10 wp=20
+Xl1b c1 o1b inv
+Xl2a c2 o2a inv wn=10 wp=20
+Xl2b c2 o2b inv
+Xl3a c3 o3a inv wn=10 wp=20
+Xl3b c3 o3b inv
+Xl4  c4 o4  inv
+
+
+.control
+tran 1p 12n
+* item 9 ripple, c0 rising mid-evaluation
+meas tran t_c1 TRIG v(c0) VAL=0.9 RISE=1 TD=3.5n TARG v(c1) VAL=0.9 RISE=1 TD=3.5n
+meas tran t_c2 TRIG v(c0) VAL=0.9 RISE=1 TD=3.5n TARG v(c2) VAL=0.9 RISE=1 TD=3.5n
+meas tran t_c3 TRIG v(c0) VAL=0.9 RISE=1 TD=3.5n TARG v(c3) VAL=0.9 RISE=1 TD=3.5n
+meas tran t_c4 TRIG v(c0) VAL=0.9 RISE=1 TD=3.5n TARG v(c4) VAL=0.9 RISE=1 TD=3.5n
+* evaluate delay with c0 already high
+meas tran t_phi_c4 TRIG v(phi) VAL=0.9 RISE=1 TD=5.2n TARG v(c4) VAL=0.9 RISE=1 TD=5.2n
+* precharge reset of c4
+meas tran t_pre_c4 TRIG v(phi) VAL=0.9 FALL=1 TD=6.2n TARG v(c4) VAL=0.9 FALL=1 TD=6.2n
+* charge-sharing checks: X4 must stay high in cycles 0 and 4
+meas tran x4_min_cyc0 MIN v(xd.x4) FROM=1.5n TO=2.5n
+meas tran x4_min_cyc4 MIN v(xd.x4) FROM=9.5n TO=10.5n
+set curplottitle="Nandan_Kalaria_2025102089-PartI-Q3-domino-4bit"
+plot v(phi) v(c0)+2 v(c1)+4 v(c2)+6 v(c3)+8 v(c4)+10
+set curplottitle="Nandan_Kalaria_2025102089-PartI-Q3-domino-4bit-nodes"
+plot v(phi) v(xd.x1)+2 v(xd.x2)+4 v(xd.x3)+6 v(xd.x4)+8
+.endc

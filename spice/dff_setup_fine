@@ -1,0 +1,26 @@
+* dff_setup_fine
+.include TSMC_180nm.txt
+.include lib
+.param lam=0.09u
+.global vdd gnd
+.param th=200p
+Vdd  vdd 0 1.8
+Vclk clk 0 PULSE(0 1.8 1n 50p 50p 0.95n 2n)
+* D rises at 2 ns (well before the 3 ns edge), then falls th after the edge
+Vd   d   0 PWL(0 0 2n 0 2.05n 1.8 {3n + th} 1.8 {3n + th + 50p} 0)
+Xff  d clk q qb dff
+Xlq  q  lq  inv wn=17 wp=33
+Xlqb qb lqb inv wn=10 wp=20
+.control
+foreach tval 56p 54p 52p 50p 48p 46p 44p 42p
+  alterparam th = $tval
+  reset
+  tran 1p 6n
+  meas tran qend FIND v(q) AT=4.8n
+  meas tran qmin MIN v(q) FROM=3.4n TO=4.8n
+  echo "th = $tval   qend = $&qend   qmin = $&qmin"
+end
+set curplottitle="Nandan_Kalaria_2025102089-PartI-Q4-dff-hold"
+plot v(clk) v(d)+2 v(q)+4
+.endc
+.end

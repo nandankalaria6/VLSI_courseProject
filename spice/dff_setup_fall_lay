@@ -1,0 +1,134 @@
+* dff_setup_fall
+.include TSMC_180nm.txt
+.include lib
+.option scale=0.09u
+.param lam=1
+.global vdd gnd
+
+.param tsu=300p
+Vdd  vdd 0 1.8
+Vclk clk 0 PULSE(0 1.8 1n 50p 50p 0.95n 2n)
+* CHANGED: D now starts at 1.8 V and FALLS tsu before the 3 ns edge
+Vd   d   0 PULSE(1.8 0 {3n - tsu} 50p 50p 5n 20n)
+
+.subckt dff_lay d clk q qb
+
+M1000 gnd m1_51_63# dff_0/a_8_n63# gnd CMOSN w=3 l=4
++  ad=163 pd=136 as=44 ps=38
+M1001 dff_0/a_8_n63# clk dff_0/a_n3_n49# gnd CMOSN w=5 l=2
++  ad=0 pd=0 as=50 ps=40
+M1002 dff_0/a_n3_n49# clk d vdd CMOSP w=10 l=2
++  ad=114 pd=62 as=60 ps=32
+M1003 m1_51_63# dff_0/a_n3_n49# vdd vdd CMOSP w=10 l=2
++  ad=120 pd=64 as=346 ps=200
+M1004 m1_51_63# dff_0/a_n3_n49# gnd gnd CMOSN w=5 l=2
++  ad=50 pd=40 as=0 ps=0
+M1005 vdd m1_51_63# dff_0/a_8_n63# vdd CMOSP w=3 l=4
++  ad=0 pd=0 as=73 ps=48
+M1006 dff_0/a_n3_n49# a_171_9# d gnd CMOSN w=5 l=2
++  ad=0 pd=0 as=25 ps=20
+M1007 dff_0/a_8_n63# a_171_9# dff_0/a_n3_n49# vdd CMOSP w=9 l=2
++  ad=0 pd=0 as=0 ps=0
+M1008 gnd a_164_62# dff_1/a_8_n63# gnd CMOSN w=3 l=4
++  ad=0 pd=0 as=44 ps=38
+M1009 dff_1/a_8_n63# a_171_9# dff_1/a_n3_n49# gnd CMOSN w=5 l=2
++  ad=0 pd=0 as=50 ps=40
+M1010 dff_1/a_n3_n49# a_171_9# m1_51_63# vdd CMOSP w=10 l=2
++  ad=114 pd=62 as=0 ps=0
+M1011 a_164_62# dff_1/a_n3_n49# vdd vdd CMOSP w=10 l=2
++  ad=60 pd=32 as=0 ps=0
+M1012 a_164_62# dff_1/a_n3_n49# gnd gnd CMOSN w=5 l=2
++  ad=25 pd=20 as=0 ps=0
+M1013 vdd a_164_62# dff_1/a_8_n63# vdd CMOSP w=3 l=4
++  ad=0 pd=0 as=73 ps=48
+M1014 dff_1/a_n3_n49# clk m1_51_63# gnd CMOSN w=5 l=2
++  ad=0 pd=0 as=0 ps=0
+M1015 dff_1/a_8_n63# clk dff_1/a_n3_n49# vdd CMOSP w=9 l=2
++  ad=0 pd=0 as=0 ps=0
+M1016 qb a_164_62# gnd gnd CMOSN w=5 l=2
++  ad=25 pd=20 as=0 ps=0
+M1017 qb a_164_62# vdd vdd CMOSP w=10 l=2
++  ad=60 pd=32 as=0 ps=0
+M1018 a_171_9# clk vdd vdd CMOSP w=10 l=2
++  ad=60 pd=32 as=0 ps=0
+M1019 q qb gnd gnd CMOSN w=5 l=2
++  ad=25 pd=20 as=0 ps=0
+M1020 q qb vdd vdd CMOSP w=10 l=2
++  ad=60 pd=32 as=0 ps=0
+M1021 a_171_9# clk gnd gnd CMOSN w=5 l=2
++  ad=25 pd=20 as=0 ps=0
+C0 a_164_62# clk 0.00fF
+C1 a_171_9# dff_1/a_n3_n49# 0.15fF
+C2 a_171_9# m1_51_63# 0.12fF
+C3 vdd gnd 0.68fF
+C4 dff_1/a_n3_n49# dff_1/a_8_n63# 0.19fF
+C5 a_171_9# dff_0/a_8_n63# 0.28fF
+C6 dff_1/a_n3_n49# m1_51_63# 0.34fF
+C7 vdd dff_0/a_n3_n49# 0.03fF
+C8 m1_51_63# dff_0/a_8_n63# 0.08fF
+C9 gnd qb 0.12fF
+C10 vdd clk 0.95fF
+C11 d dff_0/a_n3_n49# 0.34fF
+C12 a_171_9# gnd 0.26fF
+C13 gnd dff_1/a_8_n63# 0.10fF
+C14 a_171_9# dff_0/a_n3_n49# 0.04fF
+C15 d clk 0.12fF
+C16 dff_1/a_n3_n49# gnd 0.30fF
+C17 gnd m1_51_63# 0.36fF
+C18 gnd dff_0/a_8_n63# 0.03fF
+C19 vdd a_164_62# 0.63fF
+C20 a_171_9# clk 0.33fF
+C21 m1_51_63# dff_0/a_n3_n49# 0.07fF
+C22 dff_1/a_8_n63# clk 0.28fF
+C23 vdd q 0.04fF
+C24 dff_0/a_n3_n49# dff_0/a_8_n63# 0.19fF
+C25 dff_1/a_n3_n49# clk 0.04fF
+C26 m1_51_63# clk 0.01fF
+C27 a_164_62# qb 0.04fF
+C28 q qb 0.04fF
+C29 gnd dff_0/a_n3_n49# 0.21fF
+C30 a_164_62# dff_1/a_8_n63# 0.08fF
+C31 dff_1/a_n3_n49# a_164_62# 0.07fF
+C32 gnd clk 0.26fF
+C33 vdd qb 0.04fF
+C34 dff_0/a_n3_n49# clk 0.15fF
+C35 a_171_9# vdd 1.17fF
+C36 vdd dff_1/a_8_n63# 0.04fF
+C37 dff_1/a_n3_n49# vdd 0.03fF
+C38 vdd m1_51_63# 0.62fF
+C39 a_164_62# gnd 0.45fF
+C40 vdd dff_0/a_8_n63# 0.04fF
+C41 a_171_9# d 0.01fF
+C42 gnd q 0.04fF
+C43 gnd gnd 1.50fF
+C44 q gnd 0.07fF
+C45 vdd gnd 3.82fF
+C46 qb gnd 0.07fF
+C47 a_164_62# gnd 0.75fF
+C48 dff_1/a_8_n63# gnd 0.13fF
+C49 dff_1/a_n3_n49# gnd 0.89fF
+C50 m1_51_63# gnd 0.78fF
+C51 dff_0/a_8_n63# gnd 0.13fF
+C52 a_171_9# gnd 2.17fF
+C53 d gnd 0.15fF
+C54 dff_0/a_n3_n49# gnd 0.89fF
+C55 clk gnd 2.90fF
+.ends
+
+
+Xff  d clk q qb dff_lay
+Xlq  q  lq  inv wn=17 wp=33
+Xlqb qb lqb inv wn=10 wp=20
+.control
+foreach tval 300p 250p 200p 150p 120p 100p 80p 60p 50p 40p 30p 20p 10p 0 -10p -20p -40p
+  alterparam tsu = $tval
+  reset
+  tran 1p 6n
+  * CHANGED: Q now FALLS, so the target is FALL=1
+  meas tran tcq TRIG v(clk) VAL=0.9 RISE=2 TARG v(q) VAL=0.9 FALL=1
+  echo "tsu = $tval   tcq = $&tcq"
+end
+set curplottitle="Nandan_Kalaria_2025102089-PartI-Q4-dff-setup-fall"
+plot v(clk) v(d)+2 v(q)+4
+.endc
+.end

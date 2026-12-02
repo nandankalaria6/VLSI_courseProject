@@ -1,0 +1,77 @@
+
+* nand2_post_test
+.include TSMC_180nm.txt
+.option scale=0.09u        
+.param lam=1              
+.global vdd gnd
+
+Vdd vdd 0 1.8
+
+.subckt nand2_lay a b out
+
+M1000 out a vdd vdd CMOSP w=10 l=2
++  ad=160 pd=52 as=220 ps=84
+M1003 vdd b out vdd CMOSP w=10 l=2
++  ad=0 pd=0 as=0 ps=0
+M1001 out b n gnd CMOSN w=10 l=2
++  ad=110 pd=42 as=160 ps=52
+M1002 n a gnd gnd CMOSN w=10 l=2
++  ad=0 pd=0 as=110 ps=42
+
+C0 vdd a 0.06fF
+C1 vdd vdd 0.09fF
+C2 vdd out 0.02fF
+C3 b vdd 0.06fF
+C4 b out 0.15fF
+.ends
+
+.subckt inv in out wn=5 wp=10
+Mp out in vdd vdd CMOSP W={wp*lam} L={2*lam}
+Mn out in gnd gnd CMOSN W={wn*lam} L={2*lam}
+.ends
+
+.subckt nand2 a b y
+Mp1 y a vdd vdd CMOSP W={10*lam} L={2*lam}
+Mp2 y b vdd vdd CMOSP W={10*lam} L={2*lam}
+Mn1 y a n1  gnd CMOSN W={10*lam} L={2*lam}
+Mn2 n1 b gnd gnd CMOSN W={10*lam} L={2*lam}
+.ends
+
+
+Vin in 0 PULSE(0 1.8 1n 20p 20p 1n 2n)
+Xs in x inv      
+
+XLA x   vdd yLA nand2_lay        
+XLB vdd x   yLB nand2_lay        
+*reference
+XSA x   vdd ySA nand2
+XSB vdd x   ySB nand2
+
+*fanout of 4 load
+XLA1 yLA la1 inv
+XLA2 yLA la2 inv
+XLA3 yLA la3 inv
+XLA4 yLA la4 inv 
+XLB1 yLB lb1 inv
+XLB2 yLB lb2 inv
+XLB3 yLB lb3 inv
+XLB4 yLB lb4 inv
+XSA1 ySA sa1 inv
+XSB1 ySB sb1 inv
+
+.control
+tran 1p 6n
+
+meas tran L_tplh_a TRIG v(x) VAL=0.9 FALL=1 TARG v(yLA) VAL=0.9 RISE=1
+meas tran L_tphl_a TRIG v(x) VAL=0.9 RISE=1 TARG v(yLA) VAL=0.9 FALL=1
+meas tran L_tplh_b TRIG v(x) VAL=0.9 FALL=1 TARG v(yLB) VAL=0.9 RISE=1
+meas tran L_tphl_b TRIG v(x) VAL=0.9 RISE=1 TARG v(yLB) VAL=0.9 FALL=1
+
+meas tran S_tplh_a TRIG v(x) VAL=0.9 FALL=1 TARG v(ySA) VAL=0.9 RISE=1
+meas tran S_tphl_a TRIG v(x) VAL=0.9 RISE=1 TARG v(ySA) VAL=0.9 FALL=1
+meas tran S_tplh_b TRIG v(x) VAL=0.9 FALL=1 TARG v(ySB) VAL=0.9 RISE=1
+meas tran S_tphl_b TRIG v(x) VAL=0.9 RISE=1 TARG v(ySB) VAL=0.9 FALL=1
+set curplottitle="Nandan_Kalaria_2025102089-PartI-Q5-nand2-pre-vs-post"
+plot v(x) v(ySA)+2 v(yLA)+4 v(ySB)+6 v(yLB)+8
+.endc
+.end

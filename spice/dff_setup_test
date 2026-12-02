@@ -1,0 +1,26 @@
+* dff_setup_test
+.include TSMC_180nm.txt
+.include lib
+.option scale=0.09u
+.param lam=1
+.global vdd gnd
+.param tsu=300p
+Vdd  vdd 0 1.8
+Vclk clk 0 PULSE(0 1.8 1n 50p 50p 0.95n 2n)
+
+* D rises tsu before the clock edge at 3 ns (50% points line up)
+Vd   d   0 PULSE(0 1.8 {3n - tsu} 50p 50p 5n 20n)
+Xff  d clk q qb dff
+*50 lambda xor and nand inputs
+Xlq  q  lq  inv wn=17 wp=33     
+
+*30 lambda xor a-bar as input
+Xlqb qb lqb inv wn=10 wp=20     
+
+.control
+compose tsu_v values 300p 250p 200p 150p 120p 100p 80p 60p 50p
+compose tcq_v values 199.33p 199.32p 199.32p 199.49p 199.88p 200.32p 201.16p 205.81p 222.04p
+set curplottitle="Nandan_Kalaria_2025102089-PartI-Q4-tcq-vs-tsu"
+plot tcq_v vs tsu_v
+.endc
+.end

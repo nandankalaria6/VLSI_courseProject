@@ -1,0 +1,79 @@
+* adder_test
+.include TSMC_180nm.txt
+.include lib
+.param lam=0.09u
+.global vdd gnd
+
+
+Vdd  vdd 0 1.8
+
+.param T=2n
+Vclk clk 0 PULSE(0 1.8 {T} 20p 20p {T/2-20p} {T})
+Xphi clk phi inv wn=10 wp=20
+
+* A = 1111, B = 0000, constant
+Va0 a0in 0 1.8
+Va1 a1in 0 1.8
+Va2 a2in 0 1.8
+Va3 a3in 0 1.8
+Vb0 b0in 0 0
+Vb1 b1in 0 0
+Vb2 b2in 0 0
+Vb3 b3in 0 0
+* c0 toggles every cycle, changing mid-cycle (1 at even edges)
+Vc0 c0in 0 PULSE(0 1.8 {1.5*T} 20p 20p {T-20p} {2*T})
+
+
+* ---- input DFFs (Q and Q-bar both used) ----
+XFa0 a0in clk a0 a0b dff
+XFa1 a1in clk a1 a1b dff
+XFa2 a2in clk a2 a2b dff
+XFa3 a3in clk a3 a3b dff
+XFb0 b0in clk b0 b0b dff
+XFb1 b1in clk b1 b1b dff
+XFb2 b2in clk b2 b2b dff
+XFb3 b3in clk b3 b3b dff
+XFc0 c0in clk c0 c0b dff
+
+* ---- propagate / generate ----
+XPG0 a0 a0b b0 b0b p0 pb0 g0 pg
+XPG1 a1 a1b b1 b1b p1 pb1 g1 pg
+XPG2 a2 a2b b2 b2b p2 pb2 g2 pg
+XPG3 a3 a3b b3 b3b p3 pb3 g3 pg
+
+* ---- domino carry chain ----
+Xd p0 p1 p2 p3 g0 g1 g2 g3 c0 phi c1 c2 c3 c4 cla_dom
+
+* ---- sums + required 20/10 load on each sum bit ----
+Xs0 p0 pb0 c0 s0 sum_cell
+Xs1 p1 pb1 c1 s1 sum_cell
+Xs2 p2 pb2 c2 s2 sum_cell
+Xs3 p3 pb3 c3 s3 sum_cell
+XL0 s0 sl0 inv wn=10 wp=20
+XL1 s1 sl1 inv wn=10 wp=20
+XL2 s2 sl2 inv wn=10 wp=20
+XL3 s3 sl3 inv wn=10 wp=20
+
+* ---- output DFFs ----
+XFs0 s0 clk so0 so0b dff
+XFs1 s1 clk so1 so1b dff
+XFs2 s2 clk so2 so2b dff
+XFs3 s3 clk so3 so3b dff
+XFc4 c4 clk co  cob  dff
+
+.control
+foreach tval 1.2n 1.0n 0.9n 0.85n 0.8n 0.78n 
+  alterparam T = $tval
+  reset
+  tran 1p 12n
+  let ta = 8.95*$tval
+  let tb = 9.95*$tval
+  meas tran a3 FIND v(so3) AT=$&ta
+  meas tran a0 FIND v(so0) AT=$&ta
+  meas tran ac FIND v(co)  AT=$&ta
+  meas tran b3 FIND v(so3) AT=$&tb
+  meas tran b0 FIND v(so0) AT=$&tb
+  meas tran bc FIND v(co)  AT=$&tb
+  echo "T = $tval   cyc8 S3 S0 c4 = $&a3 $&a0 $&ac (expect 1.8 1.8 0)   cyc9 S3 S0 c4 = $&b3 $&b0 $&bc (expect 0 0 1.8)"
+end
+.endc

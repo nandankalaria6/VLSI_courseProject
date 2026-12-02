@@ -1,0 +1,45 @@
+*nand_test
+.include TSMC_180nm.txt        
+.param lam=0.09u  SUPPLY=1.8
+.global vdd gnd
+
+Vdd  vdd 0 1.8
+Vin  in 0 PULSE(0 1.8 1n 50p 50p 1n 2n)
+
+.subckt inv in out wn=5 wp=10
+Mp out in vdd vdd CMOSP W={wp*lam} L={2*lam}
+Mn out in gnd gnd CMOSN W={wn*lam} L={2*lam}
+.ends
+.subckt nand2 a b y
+Mp1 y a vdd vdd CMOSP W={10*lam} L={2*lam}
+Mp2 y b vdd vdd CMOSP W={10*lam} L={2*lam}
+Mn1 y a n1 gnd CMOSN W={10*lam} L={2*lam}
+Mn2 n1 b gnd gnd CMOSN W={10*lam} L={2*lam}
+.ends
+
+Xs in x inv        
+
+*case 1 top input switches, b held at 1
+XnA  x vdd yA nand2           
+*case 2 bottom input switches, a held at 1
+XnB  vdd x yB nand2           
+*checking for load of 4 inverter
+XA1 yA la1 inv
+XA2 yA la2 inv
+XA3 yA la3 inv
+XA4 yA la4 inv
+XB1 yB lb1 inv
+XB2 yB lb2 inv
+XB3 yB lb3 inv
+XB4 yB lb4 inv
+
+.control
+tran 1p 6n
+meas tran tplh_top TRIG v(x) VAL=0.9 FALL=1 TARG v(yA) VAL=0.9 RISE=1
+meas tran tphl_top TRIG v(x) VAL=0.9 RISE=1 TARG v(yA) VAL=0.9 FALL=1
+meas tran tplh_bot TRIG v(x) VAL=0.9 FALL=1 TARG v(yB) VAL=0.9 RISE=1
+meas tran tphl_bot TRIG v(x) VAL=0.9 RISE=1 TARG v(yB) VAL=0.9 FALL=1
+set curplottitle="Nandan_Kalaria_202510209_nand_delay"
+plot v(x) v(yA)+2 v(yB)+4
+.endc
+.end

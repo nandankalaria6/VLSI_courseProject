@@ -1,0 +1,80 @@
+* adder_test
+.include TSMC_180nm.txt
+.include lib
+.param lam=0.09u
+.global vdd gnd
+
+
+Vdd  vdd 0 1.8
+Vclk clk 0 PULSE(0 1.8 2n 20p 20p 0.98n 2n)
+Xphi clk phi inv wn=10 wp=20
+
+* test vectors
+Va0 a0in 0 PWL(0n 0 3n 0 3.02n 1.8 13n 1.8 13.02n 0 15n 0 15.02n 1.8)
+Va1 a1in 0 PWL(0n 0 3n 0 3.02n 1.8 9n 1.8 9.02n 0 13n 0 13.02n 1.8)
+Va2 a2in 0 PWL(0n 0 3n 0 3.02n 1.8 11n 1.8 11.02n 0 13n 0 13.02n 1.8 15n 1.8 15.02n 0)
+Va3 a3in 0 PWL(0n 0 3n 0 3.02n 1.8 9n 1.8 9.02n 0 11n 0 11.02n 1.8 13n 1.8 13.02n 0)
+Vb0 b0in 0 PWL(0n 0 7n 0 7.02n 1.8 13n 1.8 13.02n 0 15n 0 15.02n 1.8)
+Vb1 b1in 0 PWL(0n 0 7n 0 7.02n 1.8 15n 1.8 15.02n 0)
+Vb2 b2in 0 PWL(0n 0 7n 0 7.02n 1.8 9n 1.8 9.02n 0 11n 0 11.02n 1.8 13n 1.8 13.02n 0 15n 0 15.02n 1.8)
+Vb3 b3in 0 PWL(0n 0 7n 0 7.02n 1.8 9n 1.8 9.02n 0 13n 0 13.02n 1.8 15n 1.8 15.02n 0)
+Vc0 c0in 0 PWL(0n 0 3n 0 3.02n 1.8 5n 1.8 5.02n 0 11n 0 11.02n 1.8 13n 1.8 13.02n 0 15n 0 15.02n 1.8)
+
+*input DFFs
+XFa0 a0in clk a0 a0b dff
+XFa1 a1in clk a1 a1b dff
+XFa2 a2in clk a2 a2b dff
+XFa3 a3in clk a3 a3b dff
+XFb0 b0in clk b0 b0b dff
+XFb1 b1in clk b1 b1b dff
+XFb2 b2in clk b2 b2b dff
+XFb3 b3in clk b3 b3b dff
+XFc0 c0in clk c0 c0b dff
+
+* pg
+XPG0 a0 a0b b0 b0b p0 pb0 g0 pg
+XPG1 a1 a1b b1 b1b p1 pb1 g1 pg
+XPG2 a2 a2b b2 b2b p2 pb2 g2 pg
+XPG3 a3 a3b b3 b3b p3 pb3 g3 pg
+
+
+Xd p0 p1 p2 p3 g0 g1 g2 g3 c0 phi c1 c2 c3 c4 cla_dom
+
+*sums
+Xs0 p0 pb0 c0 s0 sum_cell
+Xs1 p1 pb1 c1 s1 sum_cell
+Xs2 p2 pb2 c2 s2 sum_cell
+Xs3 p3 pb3 c3 s3 sum_cell
+XL0 s0 sl0 inv wn=10 wp=20
+XL1 s1 sl1 inv wn=10 wp=20
+XL2 s2 sl2 inv wn=10 wp=20
+XL3 s3 sl3 inv wn=10 wp=20
+
+*output DFF
+XFs0 s0 clk so0 so0b dff
+XFs1 s1 clk so1 so1b dff
+XFs2 s2 clk so2 so2b dff
+XFs3 s3 clk so3 so3b dff
+XFc4 c4 clk co  cob  dff
+
+.control
+tran 2p 20n
+foreach ts 5n 7n 9n 11n 13n 15n 17n 19n
+  meas tran vc FIND v(co)  AT=$ts
+  meas tran v3 FIND v(so3) AT=$ts
+  meas tran v2 FIND v(so2) AT=$ts
+  meas tran v1 FIND v(so1) AT=$ts
+  meas tran v0 FIND v(so0) AT=$ts
+  echo "t = $ts   c4 = $&vc   S3 S2 S1 S0 = $&v3 $&v2 $&v1 $&v0"
+end
+*worst case mate che aa
+meas tran t_phi_s3  TRIG v(phi) VAL=0.9 RISE=1 TD=4.9n TARG v(s3)  VAL=0.9 FALL=1 TD=4.9n
+meas tran t_phi_c4  TRIG v(phi) VAL=0.9 RISE=1 TD=4.9n TARG v(c4)  VAL=0.9 RISE=1 TD=4.9n
+meas tran t_clk_so3 TRIG v(clk) VAL=0.9 RISE=1 TD=5.9n TARG v(so3) VAL=0.9 FALL=1 TD=5.9n
+
+set curplottitle="Nandan_Kalaria_2025102089"
+plot v(clk) v(co)+2 v(so3)+4 v(so2)+6 v(so1)+8 v(so0)+10
+set curplottitle="Nandan_Kalaria_2025102089-PartI-Q6-adder-internal"
+plot v(clk) v(phi)+2 v(c0)+4 v(c4)+6 v(s3)+8 v(so3)+10
+.endc
+.end

@@ -1,0 +1,50 @@
+* p_g_test
+.include TSMC_180nm.txt
+.include lib
+
+Vdd vdd 0 1.8
+Va  ain  0 PULSE(0 1.8 1n   50p 50p 1n 2n)
+Vab abin 0 PULSE(1.8 0 1n   50p 50p 1n 2n)
+Vb  bin  0 PULSE(0 1.8 1.5n 50p 50p 2n 4n)
+Vbb bbin 0 PULSE(1.8 0 1.5n 50p 50p 2n 4n)
+Xda ain  a  inv wn=20 wp=40
+Xdab abin ab inv wn=20 wp=40
+Xdb bin  b  inv wn=20 wp=40
+Xdbb bbin bb inv wn=20 wp=40
+
+Xpg a ab b bb p pb g pg
+
+*loads
+*domino g transistor
+Mlg  0 g  0 0 CMOSN W={14*lam} L={2*lam}     
+*domino p transistor
+Mlp  0 p  0 0 CMOSN W={14*lam} L={2*lam}     
+*stands in for the sum XOR's p input (30 lambda)
+Xlp  p dummy1 inv wn=10 wp=20                
+*stands in for the sum XOR's p-bar input
+Xlpb pb dummy2 inv wn=10 wp=20               
+
+.control
+tran 1p 12n
+
+*g only a changes g in this pattern when b=1
+meas tran g_fall   TRIG v(a) VAL=0.9 FALL=1 TD=0.5n TARG v(g) VAL=0.9 FALL=1 TD=0.5n
+meas tran g_rise   TRIG v(a) VAL=0.9 RISE=1 TD=3.5n TARG v(g) VAL=0.9 RISE=1 TD=3.5n
+
+*p caused by a
+meas tran p_r_a_b1 TRIG v(a) VAL=0.9 FALL=1 TD=0.5n TARG v(p) VAL=0.9 RISE=1 TD=0.5n
+meas tran p_f_a_b1 TRIG v(a) VAL=0.9 RISE=1 TD=3.5n TARG v(p) VAL=0.9 FALL=1 TD=3.5n
+meas tran p_r_a_b0 TRIG v(a) VAL=0.9 RISE=1 TD=1.8n TARG v(p) VAL=0.9 RISE=1 TD=1.8n
+meas tran p_f_a_b0 TRIG v(a) VAL=0.9 FALL=1 TD=2.8n TARG v(p) VAL=0.9 FALL=1 TD=2.8n
+
+*p caused by b
+meas tran p_f_b    TRIG v(b) VAL=0.9 FALL=1 TD=1.3n TARG v(p) VAL=0.9 FALL=1 TD=1.3n
+meas tran p_r_b    TRIG v(b) VAL=0.9 RISE=1 TD=3.3n TARG v(p) VAL=0.9 RISE=1 TD=3.3n
+
+*p-bar
+meas tran pb_f     TRIG v(a) VAL=0.9 FALL=1 TD=0.5n TARG v(pb) VAL=0.9 FALL=1 TD=0.5n
+meas tran pb_r     TRIG v(a) VAL=0.9 RISE=1 TD=3.5n TARG v(pb) VAL=0.9 RISE=1 TD=3.5n
+set curplottitle="Nandan_Kalaria_2025102089-pg_block"
+plot v(a) v(b)+2 v(p)+4 v(pb)+6 v(g)+8
+.endc
+.end

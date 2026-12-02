@@ -1,0 +1,10 @@
+simd8_core exhaustive (both modes): 0 errors out of 262144
+VCD info: dumpfile tb_simd8.vcd opened for output.
+t=262176000 mode=0 a=ff b=00 cin=1 -> sum=00 co0=1 co1=1
+t=262196000 mode=1 a=ff b=00 cin=1 -> sum=f0 co0=1 co1=0
+t=262216000 mode=0 a=0f b=01 cin=0 -> sum=10 co0=1 co1=0
+t=262236000 mode=1 a=0f b=01 cin=0 -> sum=00 co0=1 co1=0
+t=262256000 mode=0 a=7f b=01 cin=0 -> sum=80 co0=1 co1=0
+t=262276000 mode=0 a=a5 b=5a cin=1 -> sum=00 co0=1 co1=1
+t=262296000 mode=1 a=88 b=88 cin=0 -> sum=00 co0=1 co1=1
+tb_simd8.v:41: $finish called at 262320000 (1ps)

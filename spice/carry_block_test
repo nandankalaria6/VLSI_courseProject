@@ -1,0 +1,56 @@
+*carry_edgecase_test
+.include TSMC_180nm.txt        
+.include lib
+.param lam=0.09u  SUPPLY=1.8
+.global vdd gnd
+
+Vdd  vdd 0 1.8
+Vclk clk 0 PULSE(0 1.8 0.5n 20p 20p 0.98n 2n)
+Xphi clk phi inv wn=10 wp=20
+
+* static inputs
+Vp0 p0 0 1.8
+Vp3 p3 0 1.8
+Vg0 g0 0 0
+Vg2 g2 0 0
+Vg3 g3 0 0
+Vc0 c0 0 PWL(0 0 3.7n 0 3.72n 1.8 6.6n 1.8 6.62n 0 8.6n 0 8.62n 1.8 10.6n 1.8 10.62n 0)
+Vp1 p1 0 PWL(0 1.8 6.6n 1.8 6.62n 0 8.6n 0 8.62n 1.8)
+Vg1 g1 0 PWL(0 0 6.6n 0 6.62n 1.8 8.6n 1.8 8.62n 0)
+Vp2 p2 0 PWL(0 1.8 8.6n 1.8 8.62n 0 10.6n 0 10.62n 1.8)
+
+Xd p0 p1 p2 p3 g0 g1 g2 g3 c0 phi c1 c2 c3 c4 cla_dom
+
+
+* c1-c3 each drive a sum 30lam and c-bar inverter (15 lambda)
+* c4 drives the output DFF
+Xl1a c1 o1a inv wn=10 wp=20
+Xl1b c1 o1b inv
+Xl2a c2 o2a inv wn=10 wp=20
+Xl2b c2 o2b inv
+Xl3a c3 o3a inv wn=10 wp=20
+Xl3b c3 o3b inv
+Xl4  c4 o4  inv
+.control
+tran 1p 12n
+
+*c0 changing in middle
+meas tran t_c1 TRIG v(c0) VAL=0.9 RISE=1 TD=3.5n TARG v(c1) VAL=0.9 RISE=1 TD=3.5n
+meas tran t_c2 TRIG v(c0) VAL=0.9 RISE=1 TD=3.5n TARG v(c2) VAL=0.9 RISE=1 TD=3.5n
+meas tran t_c3 TRIG v(c0) VAL=0.9 RISE=1 TD=3.5n TARG v(c3) VAL=0.9 RISE=1 TD=3.5n
+meas tran t_c4 TRIG v(c0) VAL=0.9 RISE=1 TD=3.5n TARG v(c4) VAL=0.9 RISE=1 TD=3.5n
+
+* evaluate delay with c0 already high
+meas tran t_phi_c4 TRIG v(phi) VAL=0.9 RISE=1 TD=5.2n TARG v(c4) VAL=0.9 RISE=1 TD=5.2n
+
+* precharge reset of c4
+meas tran t_pre_c4 TRIG v(phi) VAL=0.9 FALL=1 TD=6.2n TARG v(c4) VAL=0.9 FALL=1 TD=6.2n
+
+* charge-sharing checks: X4 must stay high in cycles 0 and 4
+meas tran x4_min_cyc0 MIN v(xd.x4) FROM=1.5n TO=2.5n
+meas tran x4_min_cyc4 MIN v(xd.x4) FROM=9.5n TO=10.5n
+set curplottitle="Nandan_Kalaria_2025102089"
+plot v(phi) v(c0)+2 v(c1)+4 v(c2)+6 v(c3)+8 v(c4)+10
+set curplottitle="Nandan_Kalaria_2025102089"
+plot v(phi) v(xd.x1)+2 v(xd.x2)+4 v(xd.x3)+6 v(xd.x4)+8
+.endc

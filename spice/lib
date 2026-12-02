@@ -1,0 +1,116 @@
+* lib.sp
+.include TSMC_180nm.txt        * use the given model file; check its model names (e.g. CMOSN/CMOSP)
+.param lam=0.09u  SUPPLY=1.8
+.global vdd gnd
+
+.subckt inv in out wn=5 wp=10
+Mp out in vdd vdd CMOSP W={wp*lam} L={2*lam}
+Mn out in gnd gnd CMOSN W={wn*lam} L={2*lam}
+.ends
+
+.subckt nand2 a b y
+Mp1 y a vdd vdd CMOSP W={10*lam} L={2*lam}
+Mp2 y b vdd vdd CMOSP W={10*lam} L={2*lam}
+Mn1 y a n1 gnd CMOSN W={10*lam} L={2*lam}
+Mn2 n1 b gnd gnd CMOSN W={10*lam} L={2*lam}
+.ends
+
+* XOR = AOI22(a,b, ab, bb)
+.subckt xor2 a ab b bb y wn=10 wp=20
+Mn1 y a  n1 gnd CMOSN W={wn*lam} L={2*lam}
+Mn2 n1 b gnd gnd CMOSN W={wn*lam} L={2*lam}
+Mn3 y ab n2 gnd CMOSN W={wn*lam} L={2*lam}
+Mn4 n2 bb gnd gnd CMOSN W={wn*lam} L={2*lam}
+Mp1 n3 a  vdd vdd CMOSP W={wp*lam} L={2*lam}
+Mp2 n3 b  vdd vdd CMOSP W={wp*lam} L={2*lam}
+Mp3 y ab n3 vdd CMOSP W={wp*lam} L={2*lam}
+Mp4 y bb n3 vdd CMOSP W={wp*lam} L={2*lam}
+.ends
+
+
+* P/G for one bit: inputs a, a-bar, b, b-bar (from the DFF's Q and Q-bar)
+.subckt pg a ab b bb p pb g
+*p = a xor b,p-bar for the sum xor
+Xx  a ab b bb p xor2          
+Xpi p pb inv                  
+*gn = NOT(a.b),g = a.b (true polarity for the domino NMOS)
+Xn  a b gn nand2              
+Xgi gn g inv                  
+.ends
+
+* single-bit domino: same transistors as bit 0 of cla_dom
+.subckt dom1 p0 g0 c0 phi c1
+Mf   nf phi gnd gnd CMOSN W={28*lam} L={2*lam}
+Mpc1 x1 phi vdd vdd CMOSP W={6*lam}  L={2*lam}
+Mk1  x1 c1  vdd vdd CMOSP W={3*lam}  L={6*lam}
+Mg0  x1 g0  nf  gnd CMOSN W={14*lam} L={2*lam}
+Mp0  x1 p0  y   gnd CMOSN W={14*lam} L={2*lam}
+Mc0  y  c0  nf  gnd CMOSN W={14*lam} L={2*lam}
+Xo1  x1 c1 inv wn=4 wp=14
+.ends
+
+* 4-bit multi-output footed domino carry chain, phi=0 precharge, phi=1 evaluate
+.subckt cla_dom p0 p1 p2 p3 g0 g1 g2 g3 c0 phi c1 c2 c3 c4
+Mf   nf phi gnd gnd CMOSN W={28*lam} L={2*lam}
+* bit 0 -> x1
+Mpc1 x1 phi vdd vdd CMOSP W={6*lam} L={2*lam}
+Mk1  x1 c1  vdd vdd CMOSP W={3*lam} L={6*lam}
+Mg0  x1 g0  nf  gnd CMOSN W={14*lam} L={2*lam}
+Mp0  x1 p0  y   gnd CMOSN W={14*lam} L={2*lam}
+Mc0  y  c0  nf  gnd CMOSN W={14*lam} L={2*lam}
+Xo1  x1 c1 inv wn=4 wp=14
+* bit 1 -> x2
+Mpc2 x2 phi vdd vdd CMOSP W={6*lam} L={2*lam}
+Mk2  x2 c2  vdd vdd CMOSP W={3*lam} L={6*lam}
+Mg1  x2 g1  nf  gnd CMOSN W={14*lam} L={2*lam}
+Mp1  x2 p1  x1  gnd CMOSN W={14*lam} L={2*lam}
+Xo2  x2 c2 inv wn=4 wp=14
+* bit 2 -> x3
+Mpc3 x3 phi vdd vdd CMOSP W={6*lam} L={2*lam}
+Mk3  x3 c3  vdd vdd CMOSP W={3*lam} L={6*lam}
+Mg2  x3 g2  nf  gnd CMOSN W={14*lam} L={2*lam}
+Mp2  x3 p2  x2  gnd CMOSN W={14*lam} L={2*lam}
+Xo3  x3 c3 inv wn=4 wp=14
+* bit 3 -> x4
+Mpc4 x4 phi vdd vdd CMOSP W={6*lam} L={2*lam}
+Mk4  x4 c4  vdd vdd CMOSP W={3*lam} L={6*lam}
+Mg3  x4 g3  nf  gnd CMOSN W={14*lam} L={2*lam}
+Mp3  x4 p3  x3  gnd CMOSN W={14*lam} L={2*lam}
+Xo4  x4 c4 inv wn=4 wp=14
+.ends
+
+.subckt sum_cell p pb c s
+*~c for the xor, S = p xor c
+Xci c cb inv          
+Xs  p pb c cb s xor2  
+.ends
+
+* weak inverter for latch feedback
+.subckt invw in out
+Mp out in vdd vdd CMOSP W={3*lam} L={4*lam}
+Mn out in gnd gnd CMOSN W={3*lam} L={4*lam}
+.ends
+
+* Positive-edge TG master-slave DFF
+.subckt dff d clk q qb
+Xck  clk clkb inv
+*master TG1 on when clk=0
+Mt1n d  clkb a gnd CMOSN W={5*lam} L={2*lam}
+Mt1p d  clk  a vdd CMOSP W={10*lam} L={2*lam}
+Xi1  a  b inv
+*master feedback weak INV2 + TG2 on when clk=1
+Xi2  b  f1 invw
+Mt2n f1 clk  a gnd CMOSN W={5*lam} L={2*lam}
+Mt2p f1 clkb a vdd CMOSP W={10*lam} L={2*lam}
+*slave TG3 on when clk=1
+Mt3n b  clk  c gnd CMOSN W={5*lam} L={2*lam}
+Mt3p b  clkb c vdd CMOSP W={10*lam} L={2*lam}
+Xi3  c  qi inv
+*slave feedback weak INV4 + TG4 on when clk=0
+Xi4  qi f2 invw
+Mt4n f2 clkb c gnd CMOSN W={5*lam} L={2*lam}
+Mt4p f2 clk  c vdd CMOSP W={10*lam} L={2*lam}
+*output buffers qb = ~D, q = D
+Xo1  qi qb inv
+Xo2  qb q  inv wn=10 wp=20
+.ends
